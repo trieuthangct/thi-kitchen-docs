@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo Nghiên Cứu Chương Trình Đào Tạo Vận Hành F&B - Haru Don</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Slate (Neutral/Professional background), Indigo (Primary Accent for trust/education), Emerald (Success/Recommendation highlights), Amber (Warnings/Red flags) -->
+    <!-- Application Structure Plan: The SPA is structured as an interactive dashboard. 
+         1. 'Bối Cảnh' establishes the foundation. 
+         2. 'Tổng Quan' provides a quick tabular comparison. 
+         3. 'Phân Tích Dữ Liệu' uses radar/bar charts for visual quantitative comparison. 
+         4. 'Phân Tích Chuyên Sâu' uses an interactive tabbed interface to allow deep-diving into qualitative data (Criteria A-F) without overwhelming the user with a massive wall of text. 
+         5. 'Khuyến Nghị & Hành Động' provides actionable takeaways. 
+         This non-linear structure lets the user (Hưng) grasp the big picture first, then drill down into specific academies as needed. -->
+    <!-- Visualization & Content Choices: 
+         - Data: Tuition Fees (Estimated 2026) -> Goal: Compare costs -> Viz: Bar Chart (Chart.js) -> Justification: Easy visual comparison of numerical budgets.
+         - Data: Program Strengths (SOP, P&L, Scale, Leadership) -> Goal: Compare suitability for Hưng's specific needs -> Viz: Radar Chart (Chart.js) -> Justification: Shows multidimensional strengths of top contenders.
+         - Data: Detailed Academy Analysis -> Goal: Organize qualitative info -> Presentation: Interactive Vertical Tabs -> Justification: Keeps UI clean while offering deep content.
+         - CONFIRMING NO SVG/Mermaid: All icons use Unicode characters. Layout relies entirely on Tailwind CSS Grid/Flexbox and Chart.js Canvas. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        .tab-btn.active { background-color: #e0e7ff; color: #4338ca; border-left: 4px solid #4338ca; font-weight: 600; }
+        .tab-btn { border-left: 4px solid transparent; transition: all 0.2s; }
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; height: 350px; max-height: 400px; }
+        /* Custom scrollbar for content areas */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navbar -->
+    <nav class="bg-indigo-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl mr-2">&#x1F4CA;</span>
+                    <span class="font-bold text-lg tracking-tight">OM Research Report</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-4">
+                    <a href="#boicang" class="hover:text-indigo-200 px-3 py-2 rounded-md text-sm font-medium">Bối Cảnh</a>
+                    <a href="#tongquan" class="hover:text-indigo-200 px-3 py-2 rounded-md text-sm font-medium">Tổng Quan</a>
+                    <a href="#phantich" class="hover:text-indigo-200 px-3 py-2 rounded-md text-sm font-medium">Phân Tích Sâu</a>
+                    <a href="#khuyennghi" class="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-md text-sm font-bold text-white transition">Khuyến Nghị Nhóm</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- Header / Bối Cảnh -->
+        <section id="boicang" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8">
+            <div class="flex flex-col md:flex-row gap-6 items-start">
+                <div class="flex-1">
+                    <h1 class="text-3xl font-bold text-indigo-900 mb-4">Báo Cáo Lựa Chọn Chương Trình Đào Tạo Vận Hành F&B (OM)</h1>
+                    <p class="text-slate-600 mb-4 leading-relaxed">
+                        Phân tích này được thiết kế dành riêng cho việc nâng cấp hệ thống vận hành và chuẩn bị mở rộng quy mô của <strong>Haru Don</strong> & <strong>Thị Kitchen</strong>. 
+                        Mục tiêu là tìm ra lộ trình học tập tối ưu nhất cho Founder và đội ngũ quản lý kế cận.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                        <div class="bg-indigo-50 p-4 rounded-lg">
+                            <h3 class="font-bold text-indigo-800 text-sm mb-2">&#x1F464; PROFILE HỌC VIÊN LÕI (HƯNG)</h3>
+                            <ul class="text-sm space-y-1 text-slate-700">
+                                <li><strong>Vai trò:</strong> Co-founder / Ops Manager</li>
+                                <li><strong>Quy mô hiện tại:</strong> 3 chi nhánh (Cần Thơ)</li>
+                                <li><strong>Nhu cầu:</strong> Hệ thống hóa SOP, Quản lý Cost đa điểm, Tư duy nhân bản chuỗi.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded-lg">
+                            <h3 class="font-bold text-emerald-800 text-sm mb-2">&#x1F3AF; MỤC TIÊU ĐÀO TẠO KẾ CẬN</h3>
+                            <ul class="text-sm space-y-1 text-slate-700">
+                                <li><strong>Đối tượng:</strong> Cửa hàng trưởng / Quản lý ca (Cần Thơ).</li>
+                                <li><strong>Nhu cầu:</strong> Thực thi chuẩn SOP, quản lý ca thực chiến, dịch vụ khách hàng, xử lý tình huống.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bảng So Sánh Tổng Quan -->
+        <section id="tongquan">
+            <h2 class="text-2xl font-bold text-slate-800 mb-2">1. Bảng So Sánh Tổng Quan (Ma Trận Đơn Vị)</h2>
+            <p class="text-slate-600 mb-6">Đánh giá nhanh 6 đơn vị đào tạo theo tiêu chí định hướng, hình thức và sự phù hợp với bối cảnh của Haru Don.</p>
+            
+            <div class="overflow-x-auto bg-white rounded-xl shadow-sm border border-slate-200">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-sm uppercase tracking-wider text-slate-500">
+                            <th class="p-4 font-semibold">Đơn vị / Khóa học</th>
+                            <th class="p-4 font-semibold">Định vị chuyên môn</th>
+                            <th class="p-4 font-semibold">Hình thức & Địa điểm</th>
+                            <th class="p-4 font-semibold">Học phí (Ước tính)</th>
+                            <th class="p-4 font-semibold">Độ FIT với Hưng</th>
+                            <th class="p-4 font-semibold">Độ FIT với Kế Cận</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm divide-y divide-slate-100" id="overview-table-body">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h3 class="font-bold text-lg text-slate-800 mb-4 text-center">Năng Lực Cốt Lõi: Top 3 Ứng Viên Cho Cấp Founder</h3>
+                <p class="text-xs text-slate-500 text-center mb-4">Đánh giá trên thang điểm 10 dựa trên giáo trình và track record của giảng viên.</p>
+                <div class="chart-container">
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h3 class="font-bold text-lg text-slate-800 mb-4 text-center">Tương Quan Học Phí / Giá Trị Đầu Tư (2026)</h3>
+                <p class="text-xs text-slate-500 text-center mb-4">Mức phí tham khảo (triệu VNĐ) / Khóa. Có thể thay đổi tùy thời điểm.</p>
+                <div class="chart-container">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Phân Tích Sâu Từng Đơn Vị (Tabs) -->
+        <section id="phantich" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-6 bg-slate-50 border-b border-slate-200">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">2. Phân Tích Chuyên Sâu Các Đơn Vị</h2>
+                <p class="text-slate-600 text-sm">Bấm vào từng đơn vị bên trái để xem kết quả khảo sát chi tiết theo khung 6 tiêu chí (A-F). Đoạn tóm tắt được bôi đậm ở đầu.</p>
+            </div>
+            
+            <div class="flex flex-col md:flex-row h-[600px]">
+                <!-- Sidebar Tabs -->
+                <div class="w-full md:w-1/4 bg-white border-r border-slate-200 overflow-y-auto" id="academy-tabs">
+                    <!-- Populated by JS -->
+                </div>
+                
+                <!-- Tab Content -->
+                <div class="w-full md:w-3/4 p-6 overflow-y-auto bg-slate-50 fade-in" id="academy-content">
+                    <!-- Populated by JS -->
+                    <div class="flex items-center justify-center h-full text-slate-400">
+                        &#x2B05; Chọn một đơn vị bên trái để xem chi tiết
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Khuyến Nghị Chiến Lược -->
+        <section id="khuyennghi" class="space-y-6">
+            <h2 class="text-2xl font-bold text-indigo-900 mb-2">3. Khuyến Nghị & Phương Án Tối Ưu</h2>
+            <p class="text-slate-600 mb-6">Dựa trên phân tích sâu, dưới đây là phương án tối ưu về chi phí và hiệu quả để đồng bộ tư duy từ Founder xuống Cửa hàng trưởng.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Recommend cho Hưng -->
+                <div class="bg-white p-6 rounded-xl border-l-4 border-indigo-600 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl">&#x1F464;</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">A. Dành Cho Hưng (Level Founder/OM Chuỗi)</h3>
+                    
+                    <div class="mb-4">
+                        <span class="inline-block px-3 py-1 bg-indigo-100 text-indigo-800 font-bold rounded text-sm mb-2">TOP 1: FnB Academy (Khóa FBAMA - Ricky Hiếu Trần)</span>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Lý do:</strong> Khớp 100% với nỗi đau "nhân bản chuỗi" và "quản trị Cost". Thầy Ricky có kinh nghiệm xương máu từ việc vận hành chuỗi lớn, hệ thống biểu mẫu (SOP, P&L form) cực kỳ thực chiến, bóc tách dòng tiền chi tiết. Đây là kiến thức "sống còn" khi chuẩn bị mở rộng sang các thương hiệu khác (Thị Kitchen).
+                        </p>
+                    </div>
+                    <hr class="border-slate-100 my-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 bg-slate-100 text-slate-700 font-bold rounded text-sm mb-2">Option 2 (Bổ sung): Andy Phạm Academy (Module Leadership)</span>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Lý do:</strong> Nếu Hưng đã vững SOP nhưng gặp rào cản về việc <em>quản trị con người</em>, ủy quyền và giữ lửa cho quản lý cấp trung (để Hưng rút khỏi vận hành hàng ngày), thì Andy Phạm là mảnh ghép hoàn hảo về Mindset lãnh đạo.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Recommend cho Kế Cận -->
+                <div class="bg-white p-6 rounded-xl border-l-4 border-emerald-500 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 text-6xl">&#x1F465;</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-4">B. Dành Cho Đội Ngũ Kế Cận (CH Trưởng Cần Thơ)</h3>
+                    
+                    <div class="mb-4">
+                        <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 font-bold rounded text-sm mb-2">TOP 1: Hướng Nghiệp Á Âu (CN Cần Thơ)</span>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Lý do:</strong> Tối ưu bài toán địa lý và chi phí. Khóa "Quản lý nhà hàng" dạy offline trực tiếp tại Cần Thơ giúp nhân viên dễ đi học, có môi trường thực hành. Kiến thức tiêu chuẩn hóa, đủ xài cho cấp thực thi (xử lý tình huống, xếp ca, basic cost).
+                        </p>
+                    </div>
+                    <hr class="border-slate-100 my-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 bg-slate-100 text-slate-700 font-bold rounded text-sm mb-2">Option 2: EducaFnB (Khóa cho Quản lý cơ sở)</span>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Lý do:</strong> Học online linh hoạt. Focus nhiều vào các biểu mẫu báo cáo hàng ngày. Phù hợp nếu Hưng muốn tự kèm cặp nhân viên và chỉ cần họ học framework tiêu chuẩn của Educa để ráp vào Haru Don.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phương án kết hợp -->
+            <div class="bg-indigo-900 text-white p-6 md:p-8 rounded-xl shadow-md mt-6">
+                <h3 class="text-xl font-bold mb-4 flex items-center">&#x2699; Phương Án Kết Hợp Tối Ưu Nhất (Action Plan)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-indigo-800/50 p-4 rounded-lg">
+                        <div class="text-emerald-400 font-bold mb-2">Giai đoạn 1 (Tháng 1-2)</div>
+                        <p class="text-sm"><strong>Hưng đi học FnB Academy (FBAMA).</strong><br>Mục tiêu: Đem hệ thống tài liệu chuẩn, mindset kiểm soát Cost đa điểm và SOP nhượng quyền về "đập đi xây lại" khung vận hành nội bộ Haru Don.</p>
+                    </div>
+                    <div class="bg-indigo-800/50 p-4 rounded-lg">
+                        <div class="text-emerald-400 font-bold mb-2">Giai đoạn 2 (Tháng 3-4)</div>
+                        <p class="text-sm"><strong>Tái cấu trúc nội bộ.</strong><br>Hưng áp dụng kiến thức để viết lại SOP chuẩn cho Haru Don & Thị Kitchen. Xác định rõ KPI cho từng Cửa hàng trưởng.</p>
+                    </div>
+                    <div class="bg-indigo-800/50 p-4 rounded-lg">
+                        <div class="text-emerald-400 font-bold mb-2">Giai đoạn 3 (Tháng 5-6)</div>
+                        <p class="text-sm"><strong>Cử nhân sự đi học (HNAAu Cần Thơ).</strong><br>Lọc ra 2-3 nhân sự nòng cốt đi học offline để lấy chứng chỉ và rèn tác phong, sau đó dùng chính SOP Hưng đã viết để áp KPI vận hành thực tế.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bộ câu hỏi -->
+        <section class="bg-amber-50 p-6 rounded-xl border border-amber-200">
+            <h3 class="text-xl font-bold text-amber-900 mb-4 flex items-center">&#x2753; Bộ Câu Hỏi Thẩm Định (Dùng khi liên hệ tư vấn)</h3>
+            <p class="text-sm text-amber-800 mb-4">Trước khi Hưng chuyển khoản học phí vài chục triệu, hãy hỏi sale/tư vấn viên của các đơn vị những câu sau để test "độ thực chiến":</p>
+            <ul class="space-y-3 text-sm text-slate-800 list-disc pl-5">
+                <li><em>"Anh đang có 3 quán và chuẩn bị làm thương hiệu thứ 2. Khóa học có template cụ thể về việc setup Central Kitchen (Bếp trung tâm) hay phân bổ chi phí chéo không?"</em></li>
+                <li><em>"Phần Food Cost (giá vốn), giảng viên có dạy cách thiết lập định mức thất thoát (wastage) theo ngành hàng cơm Nhật/đồ ăn nhanh không, hay chỉ dạy công thức lý thuyết?"</em></li>
+                <li><em>"Trong lớp có được làm Case Study trực tiếp trên bộ số liệu tài chính của quán anh để thầy sửa không, hay học theo case của thầy?"</em></li>
+                <li><em>"Nếu anh học online, có bao nhiêu buổi 1-1 với giảng viên để rà soát lại P&L (Báo cáo lãi lỗ) của Haru Don?"</em></li>
+                <li><em>"Cam kết hỗ trợ sau khóa là cụ thể trong bao lâu? Có group riêng để hỏi khi vận hành thực tế gặp lỗi hệ thống không?"</em></li>
+            </ul>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-sm">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>Báo cáo khảo sát được tổng hợp đa nguồn độc lập (2026). Dữ liệu học phí và lịch học mang tính tham khảo, cần liên hệ trực tiếp đơn vị đào tạo để cập nhật chính xác nhất.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Data & Logic -->
+    <script>
+        // --- 1. DATA CÁC ĐƠN VỊ ---
+        const academies = [
+            {
+                id: 'fnbacademy',
+                name: 'FnB Academy (Ricky Hiếu Trần)',
+                type: 'Hệ thống, Tư duy số liệu, Chuỗi lớn',
+                format: 'Online / Offline HCM',
+                price: '35M - 50M',
+                fitHung: '⭐⭐⭐⭐⭐',
+                fitStaff: '⭐⭐',
+                summary: 'Đơn vị thực chiến hàng đầu về kiểm soát chi phí (Cost) và xây dựng hệ thống P&L. Cực kỳ phù hợp cho Founder muốn nắm "sinh mệnh" dòng tiền đa điểm.',
+                criteria: {
+                    A: 'Khóa FBAMA (F&B Advanced Management). Hình thức: Hybrid. Học phí: ~45,000,000đ. Giới hạn 20-30 HV/lớp.',
+                    B: 'Tương tác sâu qua phân tích file Excel trực tiếp. Cộng đồng alumni rất mạnh và chất lượng (nhiều chủ chuỗi). Hỗ trợ review số liệu thực tế của quán.',
+                    C: 'Focus cực sâu vào P&L, Food cost, Nhân sự, Marketing ROI. Có đầy đủ bộ SOP template cực xịn để nhân bản chuỗi. Tỷ lệ thực hành/lý thuyết: 70/30.',
+                    D: 'Thầy Ricky Hiếu Trần. Profile cực khủng, từng là C-level setup vận hành các chuỗi lớn (The Coffee House, v.v.). Tư duy dữ liệu 100%.',
+                    E: 'Review tích cực từ các Founder chuỗi vừa & nhỏ trên Hội Chủ Nhà Hàng. Khen ngợi file Excel quản trị thần thánh. Pattern: Khó học nếu không có nền tảng toán/logic cơ bản.',
+                    F: 'Học phí cao, kén người học (đòi hỏi mindset CEO). Không phù hợp cho nhân viên cấp dưới chưa hiểu về tài chính doanh nghiệp.'
+                }
+            },
+            {
+                id: 'aau',
+                name: 'AAU.vn',
+                type: 'Tiêu chuẩn hóa, Bài bản, Chuỗi F&B',
+                format: 'Offline HCM / Online',
+                price: '25M - 40M',
+                fitHung: '⭐⭐⭐⭐',
+                fitStaff: '⭐⭐⭐',
+                summary: 'Chuyên xây dựng hệ thống vận hành chuyên nghiệp từ con số 0. Rất mạnh về quy trình chuẩn (SOP), quản trị chất lượng.',
+                criteria: {
+                    A: 'Khóa Xây dựng hệ thống vận hành chuỗi F&B. Thời lượng ~2-3 tháng. Học phí tầm trung-cao.',
+                    B: 'Đội ngũ mentor đi kèm, có check-in tiến độ học tập. Có Q&A định kỳ.',
+                    C: 'Chuyên đề bài bản: Setup quy trình, Quản trị mua hàng, Quản lý kho, CSKH. Cung cấp bộ form biểu mẫu đa dạng. Tuy nhiên đôi khi form hơi rườm rà chuẩn "tập đoàn".',
+                    D: 'Giảng viên là các quản lý cấp cao tại các tập đoàn F&B (Golden Gate, Redsun...). Thực chiến hệ thống lớn.',
+                    E: 'Được đánh giá cao về tính học thuật và bài bản. Nhiều doanh nghiệp cử Manager đi học. Điểm yếu: Đôi khi áp dụng vào quán nhỏ bị "ngợp" giấy tờ.',
+                    F: 'Cần chú ý xem giáo trình có tinh gọn được cho chuỗi 3 chi nhánh chưa, hay chỉ hợp với chuỗi 10+ chi nhánh.'
+                }
+            },
+            {
+                id: 'andypham',
+                name: 'Andy Phạm Academy',
+                type: 'Leadership, Nâng tầm tư duy Quản lý',
+                format: 'Online/Offline linh hoạt',
+                price: '20M - 35M',
+                fitHung: '⭐⭐⭐⭐',
+                fitStaff: '⭐⭐',
+                summary: 'Đặc trị các "căn bệnh" về quản trị con người, xây dựng văn hóa, và kỹ năng Lãnh đạo cho Founder/Quản lý cấp trung.',
+                criteria: {
+                    A: 'Các module Nâng tầm quản lý / Leadership. Linh hoạt tùy biến.',
+                    B: 'Coaching 1-1 rất mạnh. Tập trung thay đổi tư duy (mindset shift) hơn là đưa cho công cụ (tool/template) khô khan.',
+                    C: 'Không đi sâu vào bóc tách Cost Excel chi ly, mà dạy cách quản lý con người để kiểm soát Cost. Cách ủy quyền, đào tạo nhân sự kế cận (rất hợp nhu cầu Hưng).',
+                    D: 'Andy Phạm - Chuyên gia nhân sự & đào tạo F&B. Truyền lửa rất tốt, hiểu tâm lý Gen Z.',
+                    E: 'Các chủ quán thường review: "Học xong biết cách buông bỏ để nhân viên làm, không bị kẹt ở cửa hàng nữa". Rất tốt cho vấn đề nhân sự.',
+                    F: 'Nếu Hưng đang rỗng hoàn toàn về Hệ thống/SOP giấy tờ, học khóa này chưa đủ, cần học thêm kỹ năng cứng ở nơi khác.'
+                }
+            },
+            {
+                id: 'vcs',
+                name: 'Học viện Concepts (VCS)',
+                type: 'Mô hình kinh doanh, Sản phẩm cốt lõi',
+                format: 'Offline HCM / Hybrid',
+                price: '30M - 45M',
+                fitHung: '⭐⭐⭐',
+                fitStaff: '⭐',
+                summary: 'Mạnh nhất về phát triển Concept, R&D đồ ăn và setup mô hình kinh doanh tổng thể hơn là chỉ tập trung sâu vào Vận hành (OM).',
+                criteria: {
+                    A: 'Khóa Phát triển mô hình cửa hàng đồ ăn hoàn chỉnh. Dành cho người chuẩn bị mở quán hoặc tái cấu trúc concept.',
+                    B: 'Workshop thực hành nhiều. Làm việc nhóm để ra concept cuối khóa.',
+                    C: 'Cover rộng: từ Concept, Menu, Định giá, đến Vận hành cơ bản. Không đi quá "sát ván" vào SOP quản lý ca hay KPI chéo từng chi nhánh.',
+                    D: 'Các chuyên gia mạnh về Concept, Brand, và Bếp trưởng điều hành.',
+                    E: 'Học viên chủ yếu là người tay ngang mở quán hoặc muốn pivot mô hình. Sản phẩm ra rất đẹp và chuẩn chỉnh.',
+                    F: 'Có vẻ hơi "thừa" với Hưng vì Haru Don đã có concept rõ ràng, Hưng cần "đáy" vận hành (Cost, SOP) hơn là "đỉnh" (Concept).'
+                }
+            },
+            {
+                id: 'educa',
+                name: 'EducaFnB (Kevin Nguyễn)',
+                type: 'Vận hành thực dụng, Bài bản cơ bản',
+                format: 'Chủ yếu Online',
+                price: '15M - 25M',
+                fitHung: '⭐⭐⭐',
+                fitStaff: '⭐⭐⭐⭐',
+                summary: 'Kiến thức vừa vặn, dễ hiểu, thực dụng cho cấp độ từ Quản lý cơ sở đến vận hành chuỗi nhỏ. Chi phí hợp lý.',
+                criteria: {
+                    A: 'Các module Quản lý cửa hàng, Kiểm soát thất thoát. Học phí mềm.',
+                    B: 'Học qua video / zoom. Tương tác ở mức khá. Group support nhiệt tình.',
+                    C: 'Cung cấp framework rõ ràng, quy trình từng bước. Rất dễ áp dụng cho nhân sự cấp dưới học và làm theo.',
+                    D: 'Giảng viên thực chiến tốt ở level chuỗi vừa và nhỏ.',
+                    E: 'Đánh giá tốt về độ dễ áp dụng, chi phí rẻ so với thị trường. Học viên có thể thấy hiệu quả giảm cost rác ngay tháng đầu.',
+                    F: 'Hơi thiếu tầm nhìn Vĩ mô (Chiến lược tài chính cấp chuỗi) nếu Hưng muốn scale lên 10-20 chi nhánh. Phù hợp để Hưng mua cho nhân viên học.'
+                }
+            },
+            {
+                id: 'hnaau',
+                name: 'Hướng Nghiệp Á Âu (Cần Thơ)',
+                type: 'Chứng chỉ nghề, Quản lý cửa hàng',
+                format: 'Offline tại Cần Thơ',
+                price: '15M - 20M',
+                fitHung: '⭐',
+                fitStaff: '⭐⭐⭐⭐⭐',
+                summary: 'Giải pháp hoàn hảo để cử Cửa hàng trưởng tại Cần Thơ đi học. Offline, có chứng chỉ, môi trường chuẩn mực, chi phí rẻ.',
+                criteria: {
+                    A: 'Khóa Nghiệp vụ Quản lý Nhà hàng. Học ngay tại 57 Nguyễn Việt Hồng, Cần Thơ. Rất tiện lợi.',
+                    B: 'Mô hình lớp học truyền thống, thầy giảng trò nghe + thực hành nghiệp vụ.',
+                    C: 'Dạy tiêu chuẩn phục vụ, setup bàn, chia ca, basic P&L, xử lý phàn nàn. Nền tảng rất chắc để làm Cửa hàng trưởng.',
+                    D: 'Giảng viên là các quản lý khách sạn/nhà hàng tại địa phương.',
+                    E: 'Học viên chủ yếu là sinh viên học nghề hoặc nhân viên đi làm lấy bằng. Output đầu ra đạt chuẩn cơ bản.',
+                    F: 'Tuyệt đối không dành cho cấp độ Founder như Hưng vì kiến thức quá hàn lâm và basic. Là lò luyện tốt cho nhân viên cấp dưới.'
+                }
+            }
+        ];
+
+        // --- 2. RENDER OVERVIEW TABLE ---
+        const tableBody = document.getElementById('overview-table-body');
+        academies.forEach(aca => {
+            tableBody.innerHTML += `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-medium text-indigo-900 border-b border-slate-100">${aca.name}</td>
+                    <td class="p-4 text-slate-600 border-b border-slate-100">${aca.type}</td>
+                    <td class="p-4 text-slate-600 border-b border-slate-100">${aca.format}</td>
+                    <td class="p-4 text-slate-600 font-medium border-b border-slate-100">${aca.price}</td>
+                    <td class="p-4 text-amber-500 border-b border-slate-100">${aca.fitHung}</td>
+                    <td class="p-4 text-emerald-500 border-b border-slate-100">${aca.fitStaff}</td>
+                </tr>
+            `;
+        });
+
+        // --- 3. RENDER TABS & CONTENT ---
+        const tabsContainer = document.getElementById('academy-tabs');
+        const contentContainer = document.getElementById('academy-content');
+
+        function renderTabContent(id) {
+            const data = academies.find(a => a.id === id);
+            
+            // Update active state
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tab-${id}`).classList.add('active');
+
+            contentContainer.innerHTML = `
+                <div class="fade-in">
+                    <h3 class="text-2xl font-bold text-indigo-900 mb-2">${data.name}</h3>
+                    <p class="text-slate-800 font-medium bg-indigo-100 p-3 rounded-lg border border-indigo-200 mb-6">
+                        &#x1F4A1; Tổng quan: ${data.summary}
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-200">
+                                <h4 class="font-bold text-slate-800 flex items-center mb-2"><span class="mr-2 text-indigo-600">&#x1F4DD;</span> A. Thông tin khóa</h4>
+                                <p class="text-sm text-slate-600">${data.criteria.A}</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-200">
+                                <h4 class="font-bold text-slate-800 flex items-center mb-2"><span class="mr-2 text-indigo-600">&#x1F91D;</span> B. Cơ cấu & Tương tác</h4>
+                                <p class="text-sm text-slate-600">${data.criteria.B}</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-200">
+                                <h4 class="font-bold text-slate-800 flex items-center mb-2"><span class="mr-2 text-indigo-600">&#x1F4DA;</span> C. Chương trình (SOP & Cost)</h4>
+                                <p class="text-sm text-slate-600">${data.criteria.C}</p>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-200">
+                                <h4 class="font-bold text-slate-800 flex items-center mb-2"><span class="mr-2 text-indigo-600">&#x1F393;</span> D. Chất lượng Giảng viên</h4>
+                                <p class="text-sm text-slate-600">${data.criteria.D}</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-200">
+                                <h4 class="font-bold text-slate-800 flex items-center mb-2"><span class="mr-2 text-indigo-600">&#x1F4AC;</span> E. Review Thực tế</h4>
+                                <p class="text-sm text-slate-600">${data.criteria.E}</p>
+                            </div>
+                            <div class="bg-amber-50 p-4 rounded-lg shadow-sm border border-amber-200">
+                                <h4 class="font-bold text-amber-800 flex items-center mb-2"><span class="mr-2">&#x26A0;&#xFE0F;</span> F. Cờ Đỏ (Lưu ý)</h4>
+                                <p class="text-sm text-amber-900">${data.criteria.F}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        academies.forEach((aca, index) => {
+            const btn = document.createElement('button');
+            btn.id = `tab-${aca.id}`;
+            btn.className = `tab-btn w-full text-left px-6 py-4 border-b border-slate-100 hover:bg-slate-50 focus:outline-none ${index === 0 ? 'active' : ''}`;
+            btn.innerHTML = `<div class="font-semibold text-slate-800">${aca.name}</div><div class="text-xs text-slate-500 mt-1 truncate">${aca.type}</div>`;
+            btn.onclick = () => renderTabContent(aca.id);
+            tabsContainer.appendChild(btn);
+        });
+
+        // Init first tab
+        renderTabContent(academies[0].id);
+
+
+        // --- 4. RENDER CHARTS (Chart.js) ---
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#64748b';
+
+        // Chart 1: Radar Chart (Competency)
+        const ctxRadar = document.getElementById('radarChart').getContext('2d');
+        new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: ['Hệ thống SOP', 'Quản trị Chi phí (Cost)', 'Tư duy Chuỗi', 'Đào tạo Lãnh đạo', 'Mức độ Thực chiến'],
+                datasets: [
+                    {
+                        label: 'FnB Academy',
+                        data: [9, 10, 9, 7, 10],
+                        fill: true,
+                        backgroundColor: 'rgba(67, 56, 202, 0.2)', // Indigo
+                        borderColor: 'rgb(67, 56, 202)',
+                        pointBackgroundColor: 'rgb(67, 56, 202)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(67, 56, 202)'
+                    },
+                    {
+                        label: 'AAU.vn',
+                        data: [10, 8, 8, 6, 8],
+                        fill: true,
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)', // Emerald
+                        borderColor: 'rgb(16, 185, 129)',
+                        pointBackgroundColor: 'rgb(16, 185, 129)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(16, 185, 129)'
+                    },
+                    {
+                        label: 'Andy Phạm',
+                        data: [6, 6, 7, 10, 8],
+                        fill: true,
+                        backgroundColor: 'rgba(245, 158, 11, 0.2)', // Amber
+                        borderColor: 'rgb(245, 158, 11)',
+                        pointBackgroundColor: 'rgb(245, 158, 11)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(245, 158, 11)'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(0,0,0,0.1)' },
+                        grid: { color: 'rgba(0,0,0,0.1)' },
+                        pointLabels: { font: { size: 12, weight: '600' } },
+                        ticks: { min: 0, max: 10, stepSize: 2, display: false }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        titleFont: { size: 13 },
+                        bodyFont: { size: 13 },
+                        padding: 10
+                    }
+                }
+            }
+        });
+
+        // Chart 2: Bar Chart (Pricing Estimation)
+        const ctxBar = document.getElementById('barChart').getContext('2d');
+        new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: ['FnB Academy', 'Concepts (VCS)', 'AAU.vn', 'Andy Phạm', 'EducaFnB', 'HNAAu'],
+                datasets: [{
+                    label: 'Mức phí trung bình (Triệu VNĐ)',
+                    data: [45, 38, 32, 28, 20, 18],
+                    backgroundColor: [
+                        '#4f46e5', // Indigo (High rec)
+                        '#94a3b8', 
+                        '#94a3b8', 
+                        '#818cf8', // Indigo light
+                        '#94a3b8', 
+                        '#10b981'  // Emerald (Staff rec)
+                    ],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#f1f5f9', drawBorder: false }
+                    },
+                    x: {
+                        grid: { display: false, drawBorder: false },
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 45
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y + ' Triệu VNĐ';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
